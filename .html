@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>KITSUNE-TECH 777 // Vtuber Rig</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/human/3.3.6/human.js"></script>
+<style>
+  :root{
+    --void:#0a0708;
+    --panel:#150e10;
+    --panel2:#1c1315;
+    --red:#c81e3a;
+    --red-deep:#7a0f22;
+    --red-glow:#ff2d4d;
+    --cyan:#5df1ea;
+    --silver:#e9e3e0;
+    --ink:#c9bcb9;
+    --line:#3a2226;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:var(--void);color:var(--ink);font-family:'Rajdhani',sans-serif;overflow:hidden;}
+  body{
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(200,30,58,0.10), transparent 55%),
+      radial-gradient(ellipse at 85% 100%, rgba(93,241,234,0.06), transparent 50%),
+      repeating-linear-gradient(115deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 26px),
+      var(--void);
+  }
+  .stage{
+    position:relative;
+    height:100%;
+    display:grid;
+    grid-template-columns: 1fr min(560px, 46vw);
+    grid-template-rows: 1fr;
+  }
+  @media (max-width: 860px){
+    .stage{grid-template-columns:1fr; grid-template-rows: auto 1fr;}
+    .side{order:2; border-left:none !important; border-top:1px solid var(--line);}
+    .main{order:1; min-height:56vh;}
+  }
+
+  /* ---------- LEFT: AVATAR STAGE ---------- */
+  .main{position:relative; display:flex; align-items:center; justify-content:center;}
+  .hud-corner{position:absolute; width:26px; height:26px; border-color:var(--cyan); opacity:.55;}
+  .hud-corner.tl{top:14px; left:14px; border-top:2px solid; border-left:2px solid;}
+  .hud-corner.tr{top:14px; right:14px; border-top:2px solid; border-right:2px solid;}
+  .hud-corner.bl{bottom:14px; left:14px; border-bottom:2px solid; border-left:2px solid;}
+  .hud-corner.br{bottom:14px; right:14px; border-bottom:2px solid; border-right:2px solid;}
+  .eyebrow{
+    position:absolute; top:22px; left:50%; transform:translateX(-50%);
+    font-family:'Orbitron',sans-serif; font-size:11px; letter-spacing:.35em;
+    color:var(--cyan); text-transform:uppercase; opacity:.7;
+  }
+  #stageCanvas{ filter: drop-shadow(0 0 40px rgba(200,30,58,0.18)); }
+
+  .statusline{
+    position:absolute; bottom:20px; left:50%; transform:translateX(-50%);
+    font-size:12px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--ink); opacity:.65; font-family:'Orbitron',sans-serif;
+    display:flex; gap:14px; align-items:center;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--red-deep);display:inline-block;}
+  .dot.live{background:var(--cyan); box-shadow:0 0 8px var(--cyan);}
+
+  /* ---------- RIGHT: CONTROL PANEL ---------- */
+  .side{
+    border-left:1px solid var(--line);
+    background:linear-gradient(180deg, var(--panel), var(--panel2));
+    padding:22px 22px 26px;
+    overflow-y:auto;
+    position:relative;
+  }
+  .side::before{
+    content:"";position:absolute; left:0; top:0; bottom:0; width:3px;
+    background:linear-gradient(180deg, var(--red), transparent 40%, transparent 60%, var(--cyan));
+    opacity:.6;
+  }
+  h1{
+    font-family:'Orbitron',sans-serif; font-weight:900; font-size:19px; letter-spacing:.06em;
+    color:var(--silver); margin:0 0 2px;
+  }
+  h1 span{color:var(--red-glow);}
+  .subtitle{font-size:12.5px; color:var(--cyan); letter-spacing:.14em; text-transform:uppercase; margin-bottom:20px; opacity:.85;}
+
+  .card{
+    border:1px solid var(--line); background:rgba(0,0,0,0.25);
+    border-radius:2px; padding:14px 16px; margin-bottom:14px;
+    position:relative;
+  }
+  .card::after{
+    content:""; position:absolute; top:8px; right:8px; width:5px; height:5px;
+    border-right:1px solid var(--red); border-top:1px solid var(--red); opacity:.6;
+  }
+  .card h2{
+    font-family:'Orbitron',sans-serif; font-size:11.5px; letter-spacing:.16em; text-transform:uppercase;
+    color:var(--red-glow); margin:0 0 10px; display:flex; align-items:center; gap:8px;
+  }
+  .card h2::before{content:"◆"; font-size:9px; color:var(--cyan);}
+
+  button{
+    font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:.05em;
+    background:linear-gradient(180deg, var(--red), var(--red-deep));
+    color:#fff1ee; border:1px solid var(--red-glow); border-radius:2px;
+    padding:11px 16px; font-size:15px; cursor:pointer; width:100%;
+    text-transform:uppercase; transition:filter .15s, box-shadow .15s;
+    box-shadow:0 0 0 rgba(255,45,77,0);
+  }
+  button:hover{filter:brightness(1.12); box-shadow:0 0 16px rgba(255,45,77,0.35);}
+  button:disabled{opacity:.4; cursor:not-allowed; filter:none; box-shadow:none;}
+  button.ghost{
+    background:transparent; color:var(--cyan); border:1px solid var(--line);
+  }
+  button.ghost:hover{border-color:var(--cyan); box-shadow:0 0 12px rgba(93,241,234,0.2); filter:none;}
+
+  .row{display:flex; gap:10px;}
+  .row > *{flex:1;}
+
+  .metric{display:flex; justify-content:space-between; align-items:center; font-size:13px; margin:7px 0;}
+  .metric b{color:var(--silver); font-weight:600;}
+  .barwrap{flex:1; margin:0 10px; height:6px; background:#000; border:1px solid var(--line); border-radius:2px; overflow:hidden;}
+  .bar{height:100%; width:0%; background:linear-gradient(90deg,var(--red),var(--cyan)); transition:width .05s linear;}
+
+  label.toggle{display:flex; align-items:center; justify-content:space-between; font-size:13.5px; margin:8px 0; cursor:pointer; color:var(--ink);}
+  input[type="checkbox"]{accent-color:var(--red); width:17px; height:17px;}
+  input[type="range"]{width:100%; accent-color:var(--cyan);}
+  .hint{font-size:11.5px; color:#8a7a78; margin-top:10px; line-height:1.5;}
+  select{
+    width:100%; background:#000; color:var(--ink); border:1px solid var(--line);
+    padding:8px; font-family:'Rajdhani',sans-serif; font-size:13.5px; border-radius:2px;
+  }
+  #camPip{
+    width:100%; border-radius:2px; border:1px solid var(--line); opacity:.7; margin-top:8px; display:block;
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <div class="main">
+    <div class="hud-corner tl"></div><div class="hud-corner tr"></div>
+    <div class="hud-corner bl"></div><div class="hud-corner br"></div>
+    <div class="eyebrow">Kitsune-Tech 777 // Hacker Shinobi Unit</div>
+    <canvas id="stageCanvas" width="720" height="900" style="width:min(80vh,92%); height:auto;"></canvas>
+    <div class="statusline"><span class="dot" id="liveDot"></span><span id="statusText">Kamera belum aktif</span></div>
+  </div>
+
+  <div class="side">
+    <h1>KITSUNE<span>·</span>VTUBER</h1>
+    <div class="subtitle">Rig 2D webcam tracking — browser only</div>
+
+    <div class="card">
+      <h2>Kamera</h2>
+      <button id="btnStart">Aktifkan Kamera</button>
+      <video id="camVideo" autoplay playsinline muted style="width:100%;border-radius:2px;border:1px solid var(--line);opacity:.7;margin-top:8px;display:none"></video>
+      <div class="hint">Model tracking (~25MB) diunduh sekali dari CDN. Semua proses jalan lokal di browser kamu — video tidak dikirim kemana-mana.</div>
+    </div>
+
+    <div class="card">
+      <h2>Live Readout</h2>
+      <div class="metric"><span>Blink</span><div class="barwrap"><div class="bar" id="barEye"></div></div><b id="valEye">0%</b></div>
+      <div class="metric"><span>Mulut</span><div class="barwrap"><div class="bar" id="barMouth"></div></div><b id="valMouth">0%</b></div>
+      <div class="metric"><span>Yaw</span><div class="barwrap"><div class="bar" id="barYaw"></div></div><b id="valYaw">0°</b></div>
+      <div class="metric"><span>Tilt</span><div class="barwrap"><div class="bar" id="barRoll"></div></div><b id="valRoll">0°</b></div>
+    </div>
+
+    <div class="card">
+      <h2>Kalibrasi</h2>
+      <label class="toggle"><span>Balik arah Yaw</span><input type="checkbox" id="invYaw"></label>
+      <label class="toggle"><span>Balik arah Tilt</span><input type="checkbox" id="invRoll"></label>
+      <label class="toggle"><span>Tampilkan preview kamera</span><input type="checkbox" id="showCam"></label>
+      <div class="hint">Kalau avatar noleh ke arah kebalikan dari kepalamu, centang "Balik arah Yaw".</div>
+    </div>
+
+    <div class="card">
+      <h2>Ekspresi Manual</h2>
+      <div class="hint" style="margin-top:0">Buat tes tanpa kamera, atau override saat tracking aktif.</div>
+      <label class="toggle"><span>Pakai kontrol manual</span><input type="checkbox" id="manualMode"></label>
+      <div style="margin-top:8px;">Blink<input type="range" id="mBlink" min="0" max="100" value="100"></div>
+      <div>Mulut<input type="range" id="mMouth" min="0" max="100" value="0"></div>
+      <div>Yaw<input type="range" id="mYaw" min="-100" max="100" value="0"></div>
+      <div>Tilt<input type="range" id="mRoll" min="-100" max="100" value="0"></div>
+    </div>
+
+    <div class="hint">Rig ini avatar 2D vektor bergaya "Kitsune-Tech 777" — bukan Live2D penuh. Untuk rig kelas Live2D asli (mesh deformation dari artwork PNG berlapis), butuh Live2D Cubism Editor; boleh lanjut ke situ kalau mau upgrade.</div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const canvas = document.getElementById('stageCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+
+  // ---------- state ----------
+  let state = { eyeOpen:1, mouth:0, yaw:0, pitch:0, roll:0 };
+  let target = { eyeOpen:1, mouth:0, yaw:0, pitch:0, roll:0 };
+  let manual = false;
+  let blinkTimer = 0;
+
+  const els = {
+    invYaw: document.getElementById('invYaw'),
+    invRoll: document.getElementById('invRoll'),
+    showCam: document.getElementById('showCam'),
+    manualMode: document.getElementById('manualMode'),
+    mBlink: document.getElementById('mBlink'),
+    mMouth: document.getElementById('mMouth'),
+    mYaw: document.getElementById('mYaw'),
+    mRoll: document.getElementById('mRoll'),
+    statusText: document.getElementById('statusText'),
+    liveDot: document.getElementById('liveDot'),
+    barEye: document.getElementById('barEye'),
+    barMouth: document.getElementById('barMouth'),
+    barYaw: document.getElementById('barYaw'),
+    barRoll: document.getElementById('barRoll'),
+    valEye: document.getElementById('valEye'),
+    valMouth: document.getElementById('valMouth'),
+    valYaw: document.getElementById('valYaw'),
+    valRoll: document.getElementById('valRoll'),
+    camVideo: document.getElementById('camVideo'),
+  };
+
+  els.manualMode.addEventListener('change', e => manual = e.target.checked);
+  els.showCam.addEventListener('change', e => els.camVideo.style.display = e.target.checked ? 'block' : 'none');
+
+  // ---------- drawing: kitsune-tech avatar ----------
+  function lerp(a,b,t){ return a + (b-a)*t; }
+  function clamp(v,a,b){ return Math.max(a, Math.min(b, v)); }
+
+  function roundedPath(pts, closed=true){
+    ctx.beginPath();
+    ctx.moveTo(pts[0][0], pts[0][1]);
+    for(let i=1;i<pts.length;i++) ctx.lineTo(pts[i][0], pts[i][1]);
+    if(closed) ctx.closePath();
+  }
+
+  function drawAvatar(s){
+    ctx.clearRect(0,0,W,H);
+    const cx = W/2, cy = H*0.46;
+    const yaw = s.yaw;       // -1..1
+    const pitch = s.pitch;   // -1..1
+    const roll = s.roll;     // -1..1 (radians-ish scaled)
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(roll*0.22);
+    const px = yaw*46, py = pitch*26 + Math.abs(yaw)*6;
+    ctx.translate(px, py);
+
+    // aura ring (signature element) — pulses with mouth openness
+    const auraR = 300 + s.mouth*26 + Math.sin(Date.now()/700)*6;
+    const auraGrad = ctx.createRadialGradient(0,10,60, 0,10,auraR);
+    auraGrad.addColorStop(0,'rgba(200,30,58,0.16)');
+    auraGrad.addColorStop(0.6,'rgba(93,241,234,0.05)');
+    auraGrad.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle = auraGrad;
+    ctx.beginPath(); ctx.arc(0,10,auraR,0,Math.PI*2); ctx.fill();
+
+    // ---- hair back / twintails ----
+    ctx.fillStyle = '#d8d2ce';
+    for(const side of [-1,1]){
+      const sway = yaw*18*side*-1 + Math.sin(Date.now()/1400 + side)*4;
+      ctx.beginPath();
+      ctx.moveTo(side*128, -70);
+      ctx.bezierCurveTo(side*210+sway, 60, side*190+sway, 320, side*150+sway*1.4, 470);
+      ctx.bezierCurveTo(side*170+sway, 500, side*120, 500, side*108, 460);
+      ctx.bezierCurveTo(side*150, 300, side*150, 90, side*96, -60);
+      ctx.closePath(); ctx.fill();
+    }
+    // hair shading
+    ctx.fillStyle = 'rgba(150,140,140,0.18)';
+    for(const side of [-1,1]){
+      ctx.beginPath();
+      ctx.moveTo(side*120,-40);
+      ctx.bezierCurveTo(side*180,120, side*170,300, side*140,440);
+      ctx.lineTo(side*128,440);
+      ctx.bezierCurveTo(side*150,280, side*158,120, side*104,-40);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // ---- fox ears ----
+    ctx.save();
+    for(const side of [-1,1]){
+      ctx.save();
+      ctx.translate(side*118, -196 + Math.abs(yaw)*4);
+      ctx.rotate(side*0.28 - roll*0.15 - yaw*0.25*side);
+      // outer ear
+      ctx.fillStyle = '#e7e1dd';
+      roundedPath([[-34,20],[0,-96],[34,20]]);
+      ctx.fill();
+      // inner ear
+      ctx.fillStyle = '#a5333f';
+      roundedPath([[-18,10],[0,-58],[18,10]]);
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    // ---- face ----
+    ctx.fillStyle = '#f3e9e4';
+    ctx.beginPath();
+    ctx.ellipse(0,0, 132, 158, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // face shadow toward turn direction
+    ctx.fillStyle = 'rgba(150,90,90,0.08)';
+    ctx.beginPath();
+    ctx.ellipse(yaw*40, 10, 120, 150, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // ---- bangs ----
+    ctx.fillStyle = '#e9e3e0';
+    ctx.beginPath();
+    ctx.moveTo(-130,-40);
+    ctx.bezierCurveTo(-100,-150, 100,-150, 130,-40);
+    ctx.bezierCurveTo(90,-100, 40,-120, 10,-96);
+    ctx.bezierCurveTo(-10,-125,-50,-110,-70,-80);
+    ctx.bezierCurveTo(-95,-100,-115,-80,-130,-40);
+    ctx.closePath(); ctx.fill();
+
+    // blush
+    ctx.fillStyle = 'rgba(230,110,120,0.35)';
+    ctx.beginPath(); ctx.ellipse(-78+yaw*10, 55, 22, 13, 0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(78+yaw*10, 55, 22, 13, 0,0,Math.PI*2); ctx.fill();
+
+    // ---- eyes ----
+    const eyeOpen = s.eyeOpen;
+    for(const side of [-1,1]){
+      const ex = side*56 + yaw*14;
+      const ey = 4 + pitch*8;
+      ctx.save();
+      ctx.translate(ex,ey);
+      ctx.beginPath();
+      ctx.ellipse(0,0, 30, Math.max(2, 34*eyeOpen), 0,0,Math.PI*2);
+      ctx.clip();
+      // sclera
+      ctx.fillStyle = '#fbf3f1';
+      ctx.fillRect(-34,-40,68,80);
+      // iris
+      ctx.fillStyle = '#c81e3a';
+      ctx.beginPath(); ctx.ellipse(side*yaw*6, 2, 17, 18, 0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#7a0f22';
+      ctx.beginPath(); ctx.ellipse(side*yaw*6, 2, 8, 8.5, 0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.beginPath(); ctx.ellipse(side*yaw*6-6, -6, 3.5, 4, 0,0,Math.PI*2); ctx.fill();
+      ctx.restore();
+      // eyelid line / lash
+      ctx.strokeStyle = '#2a1416';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.ellipse(ex,ey, 30, Math.max(2,34*eyeOpen), 0, Math.PI*0.06, Math.PI-0.06);
+      ctx.stroke();
+      // eyebrow
+      ctx.strokeStyle = '#cfc7c4';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(ex-24, -46+pitch*4);
+      ctx.quadraticCurveTo(ex, -56+pitch*4, ex+24, -44+pitch*4);
+      ctx.stroke();
+    }
+
+    // nose
+    ctx.strokeStyle = 'rgba(150,100,100,0.4)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(yaw*20, 20); ctx.lineTo(yaw*20+4, 34); ctx.stroke();
+
+    // ---- mouth ----
+    const mo = s.mouth;
+    ctx.fillStyle = '#7a2230';
+    ctx.beginPath();
+    ctx.moveTo(-22, 78);
+    ctx.quadraticCurveTo(0, 78+mo*30, 22, 78);
+    ctx.quadraticCurveTo(0, 84+mo*22, -22, 78);
+    ctx.fill();
+    ctx.strokeStyle = '#4a1218'; ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(-22,78); ctx.quadraticCurveTo(0,78+mo*30,22,78);
+    ctx.stroke();
+
+    // ---- choker + kimono collar ----
+    ctx.fillStyle = '#1a1416';
+    ctx.beginPath();
+    ctx.ellipse(0, 158, 46, 14, 0,0,Math.PI*2);
+    ctx.fill();
+    ctx.fillStyle = '#c81e3a';
+    ctx.beginPath(); ctx.arc(0,158,6,0,Math.PI*2); ctx.fill();
+
+    // collar / kimono V
+    ctx.fillStyle = '#7a0f22';
+    ctx.beginPath();
+    ctx.moveTo(-190,300);
+    ctx.lineTo(-40,178);
+    ctx.lineTo(0,214);
+    ctx.lineTo(40,178);
+    ctx.lineTo(190,300);
+    ctx.lineTo(190,420);
+    ctx.lineTo(-190,420);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#150e10';
+    ctx.beginPath();
+    ctx.moveTo(-190,300); ctx.lineTo(-40,178); ctx.lineTo(-18,192);
+    ctx.lineTo(-160,308); ctx.lineTo(-160,420); ctx.lineTo(-190,420);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(190,300); ctx.lineTo(40,178); ctx.lineTo(18,192);
+    ctx.lineTo(160,308); ctx.lineTo(160,420); ctx.lineTo(190,420);
+    ctx.closePath(); ctx.fill();
+
+    // circuit accent lines (cyan glow)
+    ctx.strokeStyle = 'rgba(93,241,234,0.65)';
+    ctx.lineWidth = 2;
+    ctx.shadowColor = 'rgba(93,241,234,0.8)';
+    ctx.shadowBlur = 6;
+    ctx.beginPath();
+    ctx.moveTo(-150,330); ctx.lineTo(-110,330); ctx.lineTo(-110,360); ctx.lineTo(-80,360);
+    ctx.moveTo(150,330); ctx.lineTo(110,330); ctx.lineTo(110,360); ctx.lineTo(80,360);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    ctx.restore();
+  }
+
+  // ---------- animation loop ----------
+  function tick(){
+    const t = manual ? {
+      eyeOpen: els.mBlink.value/100,
+      mouth: els.mMouth.value/100,
+      yaw: els.mYaw.value/100,
+      pitch: 0,
+      roll: els.mRoll.value/100,
+    } : target;
+
+    state.eyeOpen = lerp(state.eyeOpen, t.eyeOpen, 0.4);
+    state.mouth   = lerp(state.mouth,   t.mouth,   0.35);
+    state.yaw     = lerp(state.yaw,     t.yaw,     0.18);
+    state.pitch   = lerp(state.pitch,   t.pitch,   0.18);
+    state.roll    = lerp(state.roll,    t.roll,    0.18);
+
+    drawAvatar(state);
+
+    els.barEye.style.width = (state.eyeOpen*100)+'%';
+    els.barMouth.style.width = (state.mouth*100)+'%';
+    els.barYaw.style.width = (50+state.yaw*50)+'%';
+    els.barRoll.style.width = (50+state.roll*50)+'%';
+    els.valEye.textContent = Math.round(state.eyeOpen*100)+'%';
+    els.valMouth.textContent = Math.round(state.mouth*100)+'%';
+    els.valYaw.textContent = Math.round(state.yaw*45)+'°';
+    els.valRoll.textContent = Math.round(state.roll*45)+'°';
+
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  // ---------- webcam + Human tracking ----------
+  let human = null;
+  let running = false;
+
+  function dist(a,b){ return Math.hypot(a[0]-b[0], a[1]-b[1]); }
+
+  function processMesh(mesh){
+    // eyes
+    const lEyeW = dist(mesh[33], mesh[133]);
+    const lEyeH = dist(mesh[159], mesh[145]);
+    const rEyeW = dist(mesh[362], mesh[263]);
+    const rEyeH = dist(mesh[386], mesh[374]);
+    const ear = ((lEyeH/lEyeW) + (rEyeH/rEyeW)) / 2;
+    let eyeOpen = clamp((ear - 0.14) / (0.32 - 0.14), 0, 1);
+
+    // mouth
+    const mouthW = dist(mesh[61], mesh[291]);
+    const mouthH = dist(mesh[13], mesh[14]);
+    const mar = mouthH / mouthW;
+    let mouth = clamp((mar - 0.04) / (0.42 - 0.04), 0, 1);
+
+    return { eyeOpen, mouth };
+  }
+
+  async function startCamera(){
+    const btn = document.getElementById('btnStart');
+    btn.disabled = true;
+    btn.textContent = 'Memuat model...';
+    els.statusText.textContent = 'Mengunduh model tracking...';
+
+    try{
+      const config = {
+        backend: 'webgl',
+        modelBasePath: 'https://cdnjs.cloudflare.com/ajax/libs/human/3.3.6/models/',
+        face: {
+          enabled: true,
+          detector: { rotation: true, return: true, maxDetected: 1 },
+          mesh: { enabled: true },
+          iris: { enabled: false },
+          description: { enabled: false },
+          emotion: { enabled: false },
+          antispoof: { enabled: false },
+          liveness: { enabled: false },
+        },
+        body: { enabled: false },
+        hand: { enabled: false },
+        object: { enabled: fals
